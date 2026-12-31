@@ -16,7 +16,7 @@ jobs:
       - name: Check the tools and the user
         run: |
           docker run --rm --read-only --tmpfs /tmp --tmpfs /home/agent:uid=65532 --cap-drop ALL claude-agent bash -euc '
-            [ "$(id -u)" = 65532 ]
+            [ "$(id -u):$(id -g)" = 65532:65532 ]
             go version
             git --version
             claude --version | grep -F "'"$(sed -n 's/^ARG CLAUDE_CODE_VERSION=//p' Dockerfile)"'"

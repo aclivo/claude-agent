@@ -15,7 +15,8 @@ RUN echo "deb [signed-by=/etc/apt/keyrings/claude-code.asc] https://downloads.cl
     && apt-get update \
     && apt-get install -y --no-install-recommends "claude-code=${CLAUDE_CODE_VERSION}-1" \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --create-home --uid 65532 agent
+    && groupadd --gid 65532 agent \
+    && useradd --create-home --uid 65532 --gid 65532 agent
 
 # The version changes only when this file does.
 ENV DISABLE_AUTOUPDATER=1 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
