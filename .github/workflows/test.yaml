@@ -1,0 +1,23 @@
+# Builds the image to test pull requests, without publishing it. Published
+# images are built by Tekton, from version tags.
+name: Test
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -t claude-agent .
+      - name: Check the tools and the user
+        run: |
+          docker run --rm --read-only --tmpfs /tmp --tmpfs /home/agent:uid=65532 --cap-drop ALL claude-agent bash -euc '
+            [ "$(id -u):$(id -g)" = 65532:65532 ]
+            go version
+            git --version
+            claude --version | grep -F "'"$(sed -n 's/^ARG CLAUDE_CODE_VERSION=//p' Dockerfile)"'"
+          '
